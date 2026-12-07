@@ -4,148 +4,142 @@
 
 **Biar magang nggak bikin mager ngisi logbook.**
 
-Isi puluhan Log Aktivitas Kampus Merdeka/magang di Student Portal IPB sekaligus dari spreadsheet. Kamu tidak perlu lagi
-input satu per satu. Jam, jenis kegiatan, dosen, tipe, dan lokasi diisi sekali. Setelah itu kamu cukup
-paste **tanggal + kegiatan** dari spreadsheet dan memilih **folder bukti**.
+Ekstensi browser untuk mengisi **Log Aktivitas Kampus Merdeka** di Student Portal IPB sekaligus.
+Tulis kegiatanmu di Excel, pilih folder, klik **Kirim**. Puluhan log selesai dalam hitungan menit.
 
 https://github.com/user-attachments/assets/40432ff5-5cde-4f5c-9bbf-081febb8192a
 
-**[➜ Pasang dari Chrome Web Store](https://chromewebstore.google.com/detail/gjhmgccpfhjdnomfgmpolaokeohbolgm)** · gratis · Chrome & Edge
-
-> Tool tidak resmi dan tidak berafiliasi dengan IPB. Tool ini berjalan di tab yang sudah kamu login-kan,
-> tidak pernah meminta atau menyimpan password, dan hanya berkomunikasi dengan `studentportal.ipb.ac.id`.
-> Isi log tetap tanggung jawabmu, jadi tulis sesuai kegiatan asli.
-
-Ada tiga cara pakai:
-
-| | Opsi 1: Extension Chrome | Opsi 2: Userscript | Opsi 3: Python CLI |
-|---|---|---|---|
-| Status | **Disarankan** | Tersedia | Tersedia |
-| Install | Satu klik dari Chrome Web Store | Ekstensi Tampermonkey | Python + Playwright |
-| Browser | Chrome, Edge | Chrome, Edge, Firefox | Chrome (dibuka otomatis) |
-| Input data | Paste dari spreadsheet | Paste dari spreadsheet | File `.xlsx` atau `log.csv` |
-| Cocok untuk | Semua orang | Pengguna Firefox | Yang nyaman pakai terminal |
-
-Opsi 1 dan 2 memakai panel yang sama persis, jadi pilih salah satu saja.
+### **[➜ Pasang Logmager dari Chrome Web Store](https://chromewebstore.google.com/detail/gjhmgccpfhjdnomfgmpolaokeohbolgm)**
+Gratis · Chrome & Edge · Password tidak pernah diminta
 
 ---
 
-## Opsi 1: Extension Chrome
+## Cara pakai
 
-### **[➜ Pasang Logmager dari Chrome Web Store](https://chromewebstore.google.com/detail/gjhmgccpfhjdnomfgmpolaokeohbolgm)**
+### 1. Pasang (sekali)
+1. Buka **[Logmager di Chrome Web Store](https://chromewebstore.google.com/detail/gjhmgccpfhjdnomfgmpolaokeohbolgm)**.
+2. Klik **Add to Chrome**, lalu **Add extension**.
 
-Klik **Add to Chrome**, lalu **Add extension**. Selesai, tanpa Tampermonkey dan tanpa pengaturan tambahan.
-Extension ter-update otomatis setiap ada versi baru. Bisa juga dipasang di **Edge** dari halaman yang sama
-(klik **Allow extensions from other stores** kalau Edge memintanya).
+Logmager akan ter-update otomatis.
 
-Sudah pernah pasang userscript (Opsi 2)? Matikan atau hapus dulu di Tampermonkey supaya tidak dobel.
-Pengaturanmu tetap ada, karena keduanya membaca data yang sama di browser.
+### 2. Siapkan folder (sekali di awal magang)
+1. Login ke **[Student Portal](https://studentportal.ipb.ac.id)** → **Kemahasiswaan** → **Aktivitas** → **Log Aktivitas**.
+2. Klik tombol **Logmager** di kanan bawah.
+3. Isi **tanggal mulai**, **tanggal selesai**, dan **hari kerja** magangmu.
+4. Klik **Buat folder persiapan**, lalu buat folder baru, misalnya `Documents\Magang`, dan pilih folder itu.
 
-<details>
-<summary>Pasang manual dari file ZIP (tanpa Chrome Web Store)</summary>
-
-1. Unduh `logmager-extension-<versi>.zip` dari [rilis terbaru](https://github.com/guuzenn/logmager/releases/latest), lalu klik kanan → **Extract All**.
-2. Buka `chrome://extensions`, lalu nyalakan **Developer mode** di kanan atas.
-3. Klik **Load unpacked**, lalu pilih folder hasil extract (yang berisi `manifest.json`).
-
-Cara ini tidak ter-update otomatis. Ulangi langkah di atas setiap ada rilis baru.
-</details>
-
-Setelah terpasang, lanjut ke [Cara pakai panel](#cara-pakai-panel).
-
-## Opsi 2: Userscript (Tampermonkey)
-
-Pilih ini kalau kamu pakai **Firefox**, atau tidak bisa memasang dari Chrome Web Store.
-
-1. Install ekstensi **[Tampermonkey](https://www.tampermonkey.net/)** di Chrome, Edge, atau Firefox.
-   Di Chrome/Edge, ada satu langkah tambahan supaya script bisa jalan:
-   - Buka `chrome://extensions`, cari **Tampermonkey**, lalu klik **Details**.
-   - Nyalakan **Allow User Scripts**.
-   - Kalau opsi itu tidak muncul (versi Chrome lama), nyalakan **Developer mode** di kanan atas halaman `chrome://extensions`.
-2. Klik **[Install Logmager](https://github.com/guuzenn/logmager/releases/latest/download/auto-log-ipb.user.js)**, lalu klik **Install** di Tampermonkey.
-   Script akan otomatis ter-update setiap kali ada rilis baru.
-
-Jangan pasang userscript dan extension bersamaan. Kalau terlanjur, panelnya tetap hanya muncul satu.
-
-## Cara pakai panel
-
-Berlaku untuk Opsi 1 dan 2. Buka Student Portal → **Kemahasiswaan → Aktivitas → Log Aktivitas**, lalu klik tombol **Logmager** di kanan bawah.
-
-**Sekali di awal magang**
-1. **Persiapan:** isi tanggal mulai, selesai, dan hari kerja, lalu klik **Buat folder persiapan**.
-   Pilih folder baru, misalnya `Documents\Magang` (Documents/Desktop/Downloads langsung tidak bisa dipilih Chrome).
-   Hasilnya `persiapan-log-magang-<tanggal>/` berisi `template-log-magang.xlsx` dan `bukti/<tanggal>/`.
-   Di Firefox, atau kalau gagal: pakai **Unduh .zip** lalu **Extract All**.
-2. **Pengaturan:** jam, jenis kegiatan, tipe, lokasi, dan dosen. Tersimpan otomatis.
-
-**Tiap minggu**
-1. Isi kolom **Kegiatan** di `template-log-magang.xlsx`, lalu **Save**. Taruh foto di `bukti/<tanggal>/`.
-2. Di panel, klik **Pilih folder persiapan** dan pilih folder tadi. Kalau browser bertanya "Upload … files?", klik **Upload**:
-   file hanya dibaca di browser, tidak dikirim ke mana-mana. Excel + bukti dibaca, lalu langsung dicek.
-   Opsional (Chrome/Edge): klik **Ingat folder ini** sekali, minggu depan cukup **Pakai folder terakhir**.
-3. Klik **Kirim**.
-
-Tanggal yang sudah ada di portal otomatis dilewati, jadi aman dipakai berkali-kali sambil mencicil.
-
-<details>
-<summary>Detail: format tanggal, bukti, dan cara lain</summary>
-
-- **Cara lain (Google Sheets / spreadsheet sendiri):** buka **Pakai cara lain** di panel, paste kolom *Tanggal* + *Kegiatan*,
-  lalu pilih folder `bukti/`. File `.csv` di folder persiapan juga bisa dibaca.
-- **Format tanggal:** `2026-08-11`, `11/08/2026`, `11 Agustus 2026`, kolom bertipe tanggal di Excel, dan format US `8/11/2026`
-  (terdeteksi otomatis kalau ada tanggal seperti `8/19/2026`). Tanggal yang tidak terbaca ditandai **Error**.
-- **Bukti:** JPG/PNG (beberapa foto otomatis digabung jadi 1 gambar) atau 1 PDF per tanggal. Foto iPhone (HEIC) kadang tidak bisa
-  dibuka Chrome; ubah ke JPG atau setel iPhone ke *Settings → Camera → Formats → Most Compatible*.
-
+Logmager membuatkan folder seperti ini:
 ```
 persiapan-log-magang-2026-08-03/
-├── template-log-magang.xlsx
+├── template-log-magang.xlsx   <- daftar tanggal, tinggal isi kegiatannya
 └── bukti/
-    ├── 2026-08-11/
-    │   ├── standup.jpg
-    │   └── commit.png      <- beberapa foto digabung jadi 1 gambar
-    ├── 2026-08-12/
-    │   └── laporan.pdf     <- 1 PDF dipakai apa adanya
-    └── 2026-08-13.jpg      <- atau cukup file bernama tanggal
+    ├── 2026-08-03/            <- taruh foto bukti hari itu di sini
+    ├── 2026-08-04/
+    └── ...
 ```
-</details>
+
+### 3. Isi pengaturan (sekali)
+Masih di panel, isi bagian **Pengaturan**: jam mulai & selesai, jenis kegiatan, tipe (Offline/Online/Hybrid), lokasi, dan dosen.
+Semuanya tersimpan otomatis, jadi kamu tidak perlu mengisinya lagi.
+
+### 4. Kirim log (tiap minggu, atau kapan saja)
+1. Buka `template-log-magang.xlsx`, isi kolom **Kegiatan** untuk hari-hari yang mau dikirim, lalu **Save**.
+2. *(Opsional)* Taruh foto bukti di `bukti/<tanggal>/`.
+3. Buka panel Logmager di halaman Log Aktivitas, klik **Pilih folder persiapan**, lalu pilih folder `persiapan-log-magang-…`.
+   Kalau browser bertanya *"Upload … files?"*, klik **Upload**. File hanya dibaca di browser kamu, tidak diunggah ke mana pun.
+4. Periksa daftar yang muncul, lalu klik **Kirim**.
+
+Selesai! Tanggal yang sudah ada di portal otomatis dilewati, jadi aman diulang kapan saja.
 
 ---
 
-## Opsi 3: Python CLI
+## Pertanyaan umum
 
-Butuh Python 3.10+ dan Google Chrome.
+<details>
+<summary><b>Bukti aktivitas wajib, nggak?</b></summary>
+
+Tidak. Di Pengaturan, centang **Boleh kirim tanpa bukti**. Tanggal yang folder buktinya kosong tetap dikirim
+tanpa lampiran dan ditandai *Siap · tanpa bukti*.
+</details>
+
+<details>
+<summary><b>Bukti boleh berupa apa saja?</b></summary>
+
+JPG, PNG, atau 1 PDF per tanggal. Kalau ada beberapa foto di satu tanggal, semuanya otomatis digabung jadi 1 gambar.
+Foto iPhone (HEIC) kadang tidak bisa dibuka Chrome. Ubah ke JPG, atau setel iPhone ke
+*Settings → Camera → Formats → Most Compatible*.
+</details>
+
+<details>
+<summary><b>Folder tidak bisa dipilih / "Buat folder persiapan" gagal</b></summary>
+
+Chrome tidak mengizinkan memilih **Documents**, **Desktop**, atau **Downloads** secara langsung. Buat subfolder baru
+di dalamnya, misalnya `Documents\Magang`. Kalau tetap gagal, klik **Unduh .zip**, lalu klik kanan file ZIP-nya → **Extract All**.
+</details>
+
+<details>
+<summary><b>Biar minggu depan nggak pilih folder lagi?</b></summary>
+
+Setelah memilih folder, klik **Ingat folder ini**. Minggu berikutnya cukup klik **Pakai folder terakhir**.
+</details>
+
+<details>
+<summary><b>Kegiatanku sudah ada di Google Sheets / spreadsheet sendiri</b></summary>
+
+Di panel, buka **Pakai cara lain**. Blok kolom **Tanggal** dan **Kegiatan**, copy, lalu paste di sana. Setelah itu pilih folder `bukti/`.
+Format tanggal yang dikenali antara lain `2026-08-11`, `11/08/2026`, `11 Agustus 2026`, dan `8/11/2026` (format US, terdeteksi otomatis).
+</details>
+
+<details>
+<summary><b>Tiba-tiba ke-logout dari Student Portal</b></summary>
+
+Portal hanya mengizinkan satu sesi login. Kalau kamu login di browser atau perangkat lain, sesi sebelumnya terputus.
+Login lagi, lalu klik **Kirim** ulang. Log yang sudah terkirim tidak akan dobel.
+</details>
+
+<details>
+<summary><b>Pakai Edge, atau tidak bisa membuka Chrome Web Store?</b></summary>
+
+- **Edge:** buka link Chrome Web Store yang sama. Kalau Edge bertanya, klik **Allow extensions from other stores**.
+- **Pasang manual:** unduh `logmager-extension-<versi>.zip` dari [rilis terbaru](https://github.com/guuzenn/logmager/releases/latest)
+  dan **Extract All**. Buka `chrome://extensions`, nyalakan **Developer mode**, klik **Load unpacked**, lalu pilih folder hasil extract.
+  Cara ini tidak ter-update otomatis.
+</details>
+
+<details>
+<summary><b>Dulu pakai versi Tampermonkey</b></summary>
+
+Pasang versi Chrome Web Store, lalu hapus script Logmager di Tampermonkey supaya tidak dobel.
+Pengaturanmu tetap ada.
+</details>
+
+> **Catatan:** Logmager adalah tool tidak resmi dan tidak berafiliasi dengan IPB. Logmager berjalan di tab yang sudah kamu
+> login-kan dan hanya berkomunikasi dengan `studentportal.ipb.ac.id`. Isi log tetap tanggung jawabmu, jadi tulis sesuai
+> kegiatan asli. Detail privasi ada di [PRIVACY.md](PRIVACY.md).
+
+---
+
+<details>
+<summary><b>Untuk developer: Python CLI & build extension</b></summary>
+
+### Python CLI
+Butuh Python 3.10+ dan Google Chrome. Di Windows, pakai `py` kalau `python` tidak dikenali.
 ```bash
 pip install -r requirements.txt
 ```
-Kalau tidak punya Chrome, jalankan juga `python -m playwright install chromium`.
-
-> **Windows:** kalau `python` atau `pip` tidak dikenali, pakai `py`, misalnya `py -m pip install -r requirements.txt`
-> dan `py main.py init`.
-
 1. Copy `config.example.yaml` jadi `config.yaml`, lalu isi URL halaman log, tanggal magang, dan nilai default.
-2. Jalankan `python main.py init`. Perintah ini membuat `log.csv` berisi semua hari kerja dan folder `bukti/YYYY-MM-DD/`.
-3. Isi kolom `keterangan` di `log.csv`. Kolom lain boleh dikosongkan supaya memakai default.
-   **Sudah punya spreadsheet?** Lewati `log.csv`: isi `file_log: Logbook.xlsx` dan `sheet: NamaSheet` di `config.yaml`.
-   Script otomatis mencari kolom *Tanggal* dan *Kegiatan/Keterangan/Aktivitas*.
-   Format tanggal yang dikenali antara lain `2026-08-11`, `11/08/2026`, dan `Senin, 11 Agustus 2026`, termasuk template dari paket persiapan dan format US `8/19/2026` (terdeteksi otomatis).
-4. Jalankan `python main.py cek` untuk melihat entri mana yang sudah siap.
-5. Jalankan `python main.py run --dry-run`. Browser akan terbuka, lalu kamu login dan melihat form yang terisi tanpa disimpan.
-6. Jalankan `python main.py run`. Opsi tambahan: `--limit 5` dan `--tanggal 2026-07-14`.
+2. `python main.py init`: membuat `log.csv` (semua hari kerja) dan folder `bukti/YYYY-MM-DD/`.
+   Sudah punya spreadsheet? Isi `file_log: Logbook.xlsx` dan `sheet: NamaSheet` di `config.yaml`.
+3. `python main.py cek`: melihat entri yang siap.
+4. `python main.py run --dry-run`: browser terbuka, form diisi tanpa disimpan.
+5. `python main.py run`: kirim. Opsi: `--limit 5`, `--tanggal 2026-07-14`, `--tanpa-bukti`.
 
-Catatan:
-- Foto iPhone (HEIC) didukung dan otomatis dikonversi (butuh `pillow-heif`, sudah ada di `requirements.txt`).
-- Tanggal yang muncul dua kali di data ditolak supaya tidak terkirim dobel.
-- Portal hanya mengizinkan satu sesi login aktif. Login di browser lain akan memutus sesi script.
+`config.yaml`, `log.csv`, `bukti/`, `*.xlsx`, dan `.browser-profile/` sudah masuk `.gitignore`.
 
-## Privasi
-`config.yaml`, `log.csv`, `bukti/`, dan `.browser-profile/` (session login) sudah masuk `.gitignore`.
-Pengaturan extension/userscript tersimpan di `localStorage` browser kamu sendiri. Detailnya ada di [PRIVACY.md](PRIVACY.md).
-
-## Untuk developer: build extension
-Extension dibangun dari userscript yang sama (Manifest V3), jadi cukup ubah `auto-log-ipb.user.js`.
+### Build extension
+Extension (Manifest V3) dibangun dari `auto-log-ipb.user.js`. Versinya mengikuti `@version` di file itu.
 ```bash
 node tools/build-extension.mjs
 ```
-Hasilnya `dist/extension/` (untuk **Load unpacked**) dan `dist/logmager-extension-<versi>.zip` (untuk Chrome Web Store dan lampiran rilis).
-Versinya otomatis mengikuti `@version` di userscript.
+Hasilnya `dist/extension/` (untuk **Load unpacked**) dan `dist/logmager-extension-<versi>.zip` (untuk Chrome Web Store dan rilis).
+</details>

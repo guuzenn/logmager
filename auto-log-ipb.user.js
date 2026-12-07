@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Logmager: Auto Logbook Magang IPB
 // @namespace    https://github.com/guuzenn/log-magang
-// @version      1.3.0
+// @version      1.3.1
 // @description  Isi logbook IPB (Log Aktivitas Kampus Merdeka) sekaligus: paste dari spreadsheet, pilih folder bukti, kirim.
 // @match        https://studentportal.ipb.ac.id/Kegiatan/LogAktivitasKampusMerdeka/Index/*
 // @grant        none
@@ -284,7 +284,8 @@
     const doc = await fetchDoc(tambahUrl);
     const form = $("#main_form", doc);
     if (!form) throw new Error("form Tambah tidak ditemukan (sesi login habis?)");
-    const file = await buildUpload(entry.files, entry.date);
+    // Tanpa bukti: kirim field File kosong, persis seperti form asli yang disubmit tanpa memilih file.
+    const file = entry.files.length ? await buildUpload(entry.files, entry.date) : null;
     const [y, m, d] = entry.date.split("-");
     const set = {
       Waktu: `${d}/${m}/${y}`,
@@ -309,7 +310,8 @@
       }
       fd.append(el.name, el.name in set ? set[el.name] : el.value);
     }
-    fd.append("File", file, file.name);
+    if (file) fd.append("File", file, file.name);
+    else fd.append("File", new Blob([], { type: "application/octet-stream" }), "");
 
     const res = await fetch(form.getAttribute("action"), {
       method: "POST", body: fd, credentials: "same-origin",
@@ -404,6 +406,8 @@
   .seg label{flex:1;position:relative;text-align:center;padding:8px 0;border-radius:9px;cursor:pointer;font-weight:500;color:var(--muted);transition:all .15s}
   .seg label:has(input:checked){background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(15,23,42,.12)}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .check{flex-direction:row;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:var(--ink)}
+  .check>input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:var(--primary);cursor:pointer}
   .chip{position:relative;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;
     cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);background:#fff;transition:all .15s}
   .chip:has(input:checked){border-color:var(--primary);background:var(--primary-50);color:var(--primary-600)}
@@ -513,6 +517,8 @@
             </div></div>
           <label class="field"><span class="label" data-for="Lokasi">Lokasi</span><input type="text" id="alog-lokasi" placeholder="Nama kantor"></label>
           <div class="field"><span class="label" data-for="ListDosenPembimbing">Dosen</span><div class="chips" id="alog-dosen"><span class="card-desc">Memuat…</span></div></div>
+          <label class="field check"><input type="checkbox" id="alog-tanpabukti">
+            <span><b>Boleh kirim tanpa bukti</b><br><span class="card-desc">Kalau folder tanggalnya kosong, log tetap dikirim tanpa lampiran. Portal tetap menerima log tanpa bukti.</span></span></label>
         `)}
         ${card(3, "sheet", "Data &amp; bukti", "Isi Excel, simpan, lalu pilih folder persiapanmu.", `
           <button class="tile big" id="alog-pickprep">${icon("folder", 28)}<b>Pilih folder persiapan</b><span>Ditanya “Upload”? Klik Upload, file tetap di laptopmu</span></button>
@@ -550,7 +556,7 @@
   const panel = $("#alog");
   const state = { files: [], ready: [], stop: false, dateNote: "", sheet: null, checked: false };
   const defaults = { jamMulai: "08:00", jamSelesai: "17:00", jenis: "3", tipe: "true", lokasi: "", dosen: [], data: "",
-    tglMulai: "", tglSelesai: "", hari: [1, 2, 3, 4, 5] };
+    tglMulai: "", tglSelesai: "", hari: [1, 2, 3, 4, 5], tanpaBukti: false };
   let cfg = Object.assign({}, defaults, JSON.parse(localStorage.getItem(STORE) || "{}"));
   const save = () => localStorage.setItem(STORE, JSON.stringify(cfg));
 
@@ -558,6 +564,7 @@
     $("#alog-mulai").value = cfg.jamMulai;
     $("#alog-selesai").value = cfg.jamSelesai;
     $("#alog-lokasi").value = cfg.lokasi;
+    $("#alog-tanpabukti").checked = cfg.tanpaBukti;
     $("#alog-data").value = cfg.data;
     $("#alog-tmulai").value = cfg.tglMulai;
     $("#alog-tselesai").value = cfg.tglSelesai;
@@ -571,6 +578,7 @@
       cfg.jamMulai = $("#alog-mulai").value;
       cfg.jamSelesai = $("#alog-selesai").value;
       cfg.lokasi = $("#alog-lokasi").value;
+      cfg.tanpaBukti = $("#alog-tanpabukti").checked;
       cfg.data = $("#alog-data").value;
       cfg.tglMulai = $("#alog-tmulai").value;
       cfg.tglSelesai = $("#alog-tselesai").value;
@@ -975,10 +983,13 @@
       <div class="stats">
         <span class="stat ok">${n("ok")} siap dikirim</span><span class="stat skip">${n("skip")} sudah ada</span>
         <span class="stat warn">${n("warn")} bukti belum ada</span>${n("err") ? `<span class="stat err">${n("err")} error</span>` : ""}
-      </div>${state.dateNote ? `<p class="note">${icon("info", 15)}<span>${state.dateNote}</span></p>` : ""}
+      </div>${state.dateNote ? `<p class="note">${icon("info", 15)}<span>${state.dateNote}</span></p>` : ""}${
+      n("warn") ? `<p class="note">${icon("info", 15)}<span>Bukti memang tidak wajib. Kalau mau tetap kirim tanpa bukti,
+        centang <b>Boleh kirim tanpa bukti</b> di Pengaturan, lalu cek ulang.</span></p>` : ""}
       <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Bukti</th><th>Status</th></tr></thead><tbody>${
       entries.map((e) => `<tr><td style="white-space:nowrap">${esc(e.date)}</td><td>${esc(e.ket.slice(0, 90))}${e.ket.length > 90 ? "…" : ""}</td>
-        <td>${e.files ? e.files.length : "-"}</td><td><span class="badge ${e.status}">${e.status === "err" ? esc(e.note) : label[e.status]}</span></td></tr>`).join("")
+        <td>${e.files ? e.files.length : "-"}</td><td><span class="badge ${e.status}">${e.status === "err" ? esc(e.note)
+          : e.note === "tanpa bukti" ? "Siap · tanpa bukti" : label[e.status]}</span></td></tr>`).join("")
     }</tbody></table></div>`;
   }
 
@@ -1015,7 +1026,11 @@
     for (const e of entries) {
       if (e.status) continue;
       if (existing.has(e.date)) { e.status = "skip"; continue; }
-      if (!e.files.length) { e.status = "warn"; e.note = "bukti belum ada"; continue; }
+      if (!e.files.length) {
+        if (cfg.tanpaBukti) { e.status = "ok"; e.note = "tanpa bukti"; }
+        else { e.status = "warn"; e.note = "bukti belum ada"; }
+        continue;
+      }
       const heic = e.files.find(isHeic);
       if (heic && !(await canOpenHeic(heic))) {
         e.status = "err"; e.note = "foto HEIC tidak bisa dibuka browser ini, ubah dulu ke JPG"; continue;
@@ -1031,7 +1046,9 @@
 
   async function kirim() {
     const todo = state.ready;
-    if (!confirm(`Kirim ${todo.length} log ke Student Portal?\n${todo[0].date} … ${todo[todo.length - 1].date}`)) return;
+    const noProof = todo.filter((e) => !e.files.length).length;
+    if (!confirm(`Kirim ${todo.length} log ke Student Portal?\n${todo[0].date} … ${todo[todo.length - 1].date}` +
+      (noProof ? `\n\n${noProof} log dikirim tanpa bukti.` : ""))) return;
     state.stop = false;
     const log = $("#alog-log"), bar = $("#alog-bar");
     log.hidden = false; $("#alog-progress").hidden = false; log.textContent = ""; bar.style.width = "0";

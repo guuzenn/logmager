@@ -233,6 +233,9 @@ def merge_images(paths, tgl):
     return out
 
 
+NO_PROOF = ("folder bukti tidak ada", "folder bukti kosong")
+
+
 def check_row(cfg, row):
     problems = []
     if not row["keterangan"]:
@@ -249,9 +252,9 @@ def check_row(cfg, row):
     if row["dosen"] != "semua" and not row["dosen"]:
         problems.append('dosen kosong: isi "semua" atau minimal satu nama di config.yaml')
     bukti, err = find_bukti(cfg, row["tanggal"])
-    if err:
+    if err and not (cfg.get("tanpa_bukti") and bukti is None and err in NO_PROOF):
         problems.append(err)
-    return bukti, problems
+    return bukti, problems  # bukti None + tanpa_bukti -> dikirim tanpa lampiran
 
 
 # ---------------------------------------------------------------- perintah
@@ -346,7 +349,8 @@ def fill_form(page, row, file_path):
     page.check(f"#main_form input[name=IsLuring][value='{TIPE[row['tipe']]}']")
     page.fill("#main_form #Lokasi", row["lokasi"])
     page.fill("#main_form #Keterangan", row["keterangan"])
-    page.set_input_files("#main_form #File", str(file_path))
+    if file_path is not None:
+        page.set_input_files("#main_form #File", str(file_path))
 
 
 class SesiHabis(Exception):
@@ -381,8 +385,12 @@ async (a) => {
     }
     fd.append(el.name, el.name in set ? set[el.name] : el.value);
   }
-  const bytes = Uint8Array.from(atob(a.file.b64), (c) => c.charCodeAt(0));
-  fd.append('File', new Blob([bytes], { type: a.file.type }), a.file.name);
+  if (a.file) {
+    const bytes = Uint8Array.from(atob(a.file.b64), (c) => c.charCodeAt(0));
+    fd.append('File', new Blob([bytes], { type: a.file.type }), a.file.name);
+  } else {
+    fd.append('File', new Blob([], { type: 'application/octet-stream' }), '');  // tanpa bukti, seperti form asli
+  }
   const res = await fetch(form.getAttribute('action'), { method: 'POST', body: fd, credentials: 'same-origin',
                                                           headers: { 'X-Requested-With': 'XMLHttpRequest' } });
   if (res.url.includes('/Account/Login')) throw new Error('SESI_HABIS');
@@ -417,9 +425,10 @@ def submit_fast(page, row, file_path, list_url, add_url):
             "jenis": JENIS[row["jenis_kegiatan"].lower()], "tipe": TIPE[row["tipe"]],
             "lokasi": row["lokasi"], "ket": row["keterangan"],
             "dosen": None if dosen == "semua" else [n.lower() for n in dosen],
-            "file": {"b64": base64.b64encode(Path(file_path).read_bytes()).decode(),
-                     "type": MIME.get(Path(file_path).suffix.lower(), "application/octet-stream"),
-                     "name": Path(file_path).name},
+            "file": None if file_path is None else {
+                "b64": base64.b64encode(Path(file_path).read_bytes()).decode(),
+                "type": MIME.get(Path(file_path).suffix.lower(), "application/octet-stream"),
+                "name": Path(file_path).name},
         })
     except Exception as e:
         if "SESI_HABIS" in str(e):
@@ -473,7 +482,7 @@ def cmd_run(cfg, args):
         ok = 0
         for n, (row, bukti) in enumerate(todo, start=1):
             file_path = merge_images(bukti, row["tanggal"]) if isinstance(bukti, list) else bukti
-            tag = f"[{n}/{len(todo)}] {row['tanggal'].isoformat()}"
+            tag = f"[{n}/{len(todo)}] {row['tanggal'].isoformat()}" + (" (tanpa bukti)" if file_path is None else "")
             if args.dry_run:
                 try:
                     fill_form(page, row, file_path)
@@ -512,11 +521,16 @@ def main():
     p_cek = sub.add_parser("cek", help="cek kesiapan data tanpa buka browser")
     p_cek.add_argument("-v", "--verbose", action="store_true")
     p_run = sub.add_parser("run", help="isi form di portal")
+    for sp in (p_cek, p_run):
+        sp.add_argument("--tanpa-bukti", action="store_true",
+                        help="tanggal tanpa bukti tetap dikirim (sama dengan tanpa_bukti: true di config)")
     p_run.add_argument("--dry-run", action="store_true", help="isi form tapi jangan klik Simpan")
     p_run.add_argument("--limit", type=int, help="maksimal jumlah entri yang diproses")
     p_run.add_argument("--tanggal", nargs="+", help="hanya tanggal tertentu, mis. 2026-07-14")
     args = ap.parse_args()
     cfg = load_config()
+    if getattr(args, "tanpa_bukti", False):
+        cfg["tanpa_bukti"] = True
     {"init": cmd_init, "cek": cmd_cek, "run": cmd_run}[args.cmd](cfg, args)
 
 

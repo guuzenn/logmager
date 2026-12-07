@@ -24,3 +24,6 @@ file_log: log.csv
 # sheet: NamaSheet
 folder_bukti: bukti
 jeda_detik: 1
+
+# Bukti aktivitas tidak wajib di portal. true = tanggal yang folder buktinya kosong tetap dikirim tanpa lampiran.
+tanpa_bukti: false
