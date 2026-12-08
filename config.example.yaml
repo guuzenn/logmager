@@ -1,7 +1,11 @@
 # Copy file ini jadi config.yaml lalu isi. config.yaml TIDAK ikut di-commit.
 
-# URL halaman "Log Aktivitas" kegiatanmu (buka dari menu Kemahasiswaan > Aktivitas > Log)
+# Halaman "Log Aktivitas" kegiatanmu (menu Kemahasiswaan > Aktivitas > ikon Log).
+# MCP server bisa mencarinya otomatis: kosongkan url_log, lalu kegiatan yang periodenya mencakup hari ini dipakai.
+# Punya beberapa kegiatan aktif? Isi `kegiatan` dengan potongan namanya, mis. "Magang".
+# Python CLI (main.py) tetap butuh url_log lengkap.
 url_log: "https://studentportal.ipb.ac.id/Kegiatan/LogAktivitasKampusMerdeka/Index/GANTI_DENGAN_ID_KEGIATANMU"
+# kegiatan: "Magang"
 
 # Rentang magang (dipakai oleh `py main.py init`)
 tanggal_mulai: "2026-07-11"

@@ -113,6 +113,51 @@ Pasang versi Chrome Web Store, lalu hapus script Logmager di Tampermonkey supaya
 Pengaturanmu tetap ada.
 </details>
 
+<details>
+<summary><b>Pakai lewat AI (Claude Code / Claude Desktop, via MCP)</b></summary>
+
+Untuk yang sudah terbiasa dengan terminal. Kamu cukup chat, misalnya *"kirim log 8 Desember, kegiatannya rapat sprint
+dan bikin halaman login, tanpa bukti"*. Claude menyiapkan draf, dan log baru terkirim setelah kamu bilang setuju.
+
+**Yang dibutuhkan:** Python 3.10+, Google Chrome, Git, dan [Claude Code](https://claude.com/claude-code) atau Claude Desktop.
+
+1. **Unduh kode & pasang library**
+   ```bash
+   git clone https://github.com/guuzenn/logmager.git
+   cd logmager
+   pip install -r requirements.txt
+   ```
+   Di Windows, pakai `py -m pip` kalau `pip` tidak dikenali.
+2. **Buat `config.yaml`.** Copy `config.example.yaml` jadi `config.yaml`, lalu isi bagian `default`: jam, jenis kegiatan,
+   tipe, lokasi, dan dosen. `url_log` boleh dibiarkan. Logbook kegiatan yang sedang berjalan dicari otomatis.
+   Kalau punya beberapa kegiatan aktif, isi `kegiatan: "Magang"`.
+3. **Daftarkan ke Claude.**
+   - Claude Code: jalankan perintah ini dari folder `logmager` (di Windows, ganti `python` dengan `py`):
+     ```bash
+     claude mcp add logmager -s user -- python "$(pwd)/mcp_server.py"
+     ```
+   - Claude Desktop: buka *Settings → Developer → Edit Config*, tambahkan bagian di bawah dengan path lengkap ke
+     `mcp_server.py`, lalu restart Claude Desktop.
+     ```json
+     { "mcpServers": { "logmager": { "command": "py", "args": ["C:/Users/kamu/logmager/mcp_server.py"] } } }
+     ```
+4. **Mulai chat**, misalnya *"buka portal logmager"*. Jendela Chrome terbuka, lalu login sendiri di sana.
+   Login cukup sekali karena sesinya disimpan di `.browser-profile/`.
+
+Contoh perintah:
+- *"Log tanggal berapa aja yang sudah ada di portal?"*
+- *"Cek log di spreadsheet-ku yang siap dikirim."* Ini memakai `file_log` di `config.yaml` (CSV atau .xlsx) dan folder `bukti/`.
+- *"Kirim log minggu ini: Senin …, Selasa …, Rabu …, tanpa bukti."*
+
+Tool yang tersedia: `buka_portal`, `daftar_kegiatan`, `cek_data_lokal`, `status_portal`, dan `kirim_log`.
+
+**Catatan:**
+- Claude tidak pernah melihat password. Login selalu kamu lakukan sendiri di jendela Chrome.
+- Tetap baca drafnya sebelum bilang setuju. Tanggal yang sudah ada di portal otomatis dilewati.
+- Portal hanya mengizinkan satu sesi login, dan jendela Chrome ini dihitung sebagai satu sesi. Jangan jalankan
+  `main.py` bersamaan dengan MCP server, karena keduanya memakai profil browser yang sama.
+</details>
+
 > **Catatan:** Logmager adalah tool tidak resmi dan tidak berafiliasi dengan IPB. Logmager berjalan di tab yang sudah kamu
 > login-kan dan hanya berkomunikasi dengan `studentportal.ipb.ac.id`. Isi log tetap tanggung jawabmu, jadi tulis sesuai
 > kegiatan asli. Detail privasi ada di [PRIVACY.md](PRIVACY.md).
@@ -127,7 +172,7 @@ Butuh Python 3.10+ dan Google Chrome. Di Windows, pakai `py` kalau `python` tida
 ```bash
 pip install -r requirements.txt
 ```
-1. Copy `config.example.yaml` jadi `config.yaml`, lalu isi URL halaman log, tanggal magang, dan nilai default.
+1. Copy `config.example.yaml` jadi `config.yaml`, lalu isi URL halaman log (wajib untuk CLI), tanggal magang, dan nilai default.
 2. `python main.py init`: membuat `log.csv` (semua hari kerja) dan folder `bukti/YYYY-MM-DD/`.
    Sudah punya spreadsheet? Isi `file_log: Logbook.xlsx` dan `sheet: NamaSheet` di `config.yaml`.
 3. `python main.py cek`: melihat entri yang siap.

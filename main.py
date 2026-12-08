@@ -313,9 +313,15 @@ def dates_from_texts(texts):
     return found
 
 
+def on_log_page(url):
+    """True kalau benar di halaman log, bukan di /Account/Login?ReturnUrl=...LogAktivitas..."""
+    from urllib.parse import urlparse
+    return "/LogAktivitasKampusMerdeka/" in urlparse(url).path
+
+
 def wait_for_login(page, url):
     page.goto(url)
-    if "LogAktivitasKampusMerdeka" not in page.url:
+    if not on_log_page(page.url):
         try:  # beri waktu kalau portal login otomatis (SSO masih aktif)
             page.wait_for_url("**/LogAktivitasKampusMerdeka/Index/**", timeout=8_000)
         except Exception:
